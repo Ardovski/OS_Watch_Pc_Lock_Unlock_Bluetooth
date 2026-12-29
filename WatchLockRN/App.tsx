@@ -20,7 +20,7 @@ import RNBluetoothClassic, {
 } from 'react-native-bluetooth-classic';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
-function App(): JSX.Element {
+function App(): React.JSX.Element {
     const [pairedDevices, setPairedDevices] = useState<BluetoothDevice[]>([]);
     const [connectedDevice, setConnectedDevice] = useState<BluetoothDevice | null>(null);
     const [status, setStatus] = useState<string>('Hazır');
@@ -38,8 +38,7 @@ function App(): JSX.Element {
 
                 // Otomatik tekrar bağlanmayı dene (3 saniye sonra)
                 setTimeout(() => {
-                    const device = new BluetoothDevice(event.device.address, new Map());
-                    connectToDevice(device);
+                    connectToDevice(connectedDevice);
                 }, 3000);
             }
         });
@@ -83,7 +82,9 @@ function App(): JSX.Element {
 
     const getPairedDevices = async () => {
         try {
-            setStatus('Cihazlar aranıyor...');
+            if (!connectedDevice) {
+                setStatus('Cihazlar aranıyor...');
+            }
 
             const btConnect = await PermissionsAndroid.check(PermissionsAndroid.PERMISSIONS.BLUETOOTH_CONNECT);
             if (!btConnect) {
